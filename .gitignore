@@ -1,0 +1,9 @@
+.DS_Store
+# Osobisty postęp nauki; usuń te linie, jeśli chcesz go trzymać w repo jako kopię.
+dane/postep.json
+dane/postep.json.tmp
+# Zaimportowane multimedia ministerstwa są duże – nie trzymaj ich w repo.
+oficjalne/media/
+oficjalne/zrodlo/
+# Generowane przez importuj.php z bazy ministerstwa; każdy tworzy je u siebie skryptem pobierz_baze.py.
+oficjalne/pytania.js
