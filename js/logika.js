@@ -37,6 +37,15 @@ function gotowosc(widziane, ile, egzaminy, prog) {
   return { pokrycie, zdane, ostatnich: ost.length, braki };
 }
 
+// ---- wyszukiwarka znaków ----
+// Bez wielkości liter i polskich znaków („ł” nie rozkłada się przez NFD).
+const uprosc = t => t.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+// Kod pasuje od początku, także bez myślnika („a7”); nazwa w dowolnym miejscu.
+function pasujeZnak(z, szukane) {
+  const s = uprosc(szukane), kod = uprosc(z.kod);
+  return !s || kod.startsWith(s) || kod.replace('-', '').startsWith(s) || uprosc(z.nazwa).includes(s);
+}
+
 // ---- działy bazy oficjalnej ----
 // Baza ministerstwa nie ma działów, więc zgadujemy po treści. Wygrywa pierwsza pasująca reguła.
 const REGULY = [

@@ -26,5 +26,8 @@ const e = pkt => ({ pkt });
 spr(!gotowosc(80, 100, [e(70), e(70), e(70)], 68).braki.length, 'gotowy');
 spr(gotowosc(79, 100, [e(70), e(70), e(70)], 68).braki.length === 1, 'za małe pokrycie');
 spr(gotowosc(100, 100, [e(70), e(70), e(60)], 68).braki.length === 1 && gotowosc(0, 100, [], 68).braki.length === 2, 'egzaminy i brak danych');
+const a7 = { kod: 'A-7', nazwa: 'Ustąp pierwszeństwa' };
+for (const s of ['', 'a-7', 'A7', 'ustap', 'PIERWSZEŃ']) spr(pasujeZnak(a7, s), 'szukanie: ' + s);
+for (const s of ['b-7', '7', 'stop']) spr(!pasujeZnak(a7, s), 'nie powinno pasować: ' + s);
 print(`Powtórki i działy: ${bledy ? bledy + ' błędów' : 'OK'}`);
 if (bledy) quit(1);

@@ -455,10 +455,20 @@ function atlas() {
     <h1>Znaki i sygnały</h1>
     <p class="intro">${ZNAKI.length} ${odm(ZNAKI.length, 'znak', 'znaki', 'znaków')} z opisem. Piktogramy są uproszczone, ale kształty i kolory odpowiadają prawdziwym znakom.</p>
     <div class="row-btns">${btn('Quiz ze znaków', '#/znaki/quiz', 'btn-y')}</div>
+    <p class="szukaj"><label>Szukaj znaku <input type="search" id="szukaj-znaku" placeholder="kod lub nazwa, np. A-7 albo ustąp" autocomplete="off"></label> <span id="ile-znakow" role="status"></span></p>
     ${GRUPY_ZNAKOW.map(([g, nazwa, opis]) => `<section class="sgroup"><div class="sgroup-head"><h2>${esc(nazwa)}</h2><a href="#/znaki/quiz/${g}">Quiz: ${esc(nazwa.toLowerCase())}</a></div><p class="gdesc">${esc(opis)}</p>
       <ul class="atlas">${ZNAKI.filter(z => z.grupa === g).map(z => { const s = P.znaki[z.kod];
-        return `<li><details><summary>${znak(z.kod, 'sign', { ozdobny: true })}<span><strong>${z.kod}</strong> ${esc(z.nazwa)}</span>${s ? `<span class="mk ${s[2] ? 'mk-ok' : 'mk-bad'}" aria-label="ostatnio ${s[2] ? 'dobrze' : 'źle'}">${s[2] ? IKONA.ok : IKONA.zle}</span>` : ''}</summary><p>${esc(z.opis)}</p></details></li>`; }).join('')}</ul></section>`).join('')}
+        return `<li data-kod="${z.kod}"><details><summary>${znak(z.kod, 'sign', { ozdobny: true })}<span><strong>${z.kod}</strong> ${esc(z.nazwa)}</span>${s ? `<span class="mk ${s[2] ? 'mk-ok' : 'mk-bad'}" aria-label="ostatnio ${s[2] ? 'dobrze' : 'źle'}">${s[2] ? IKONA.ok : IKONA.zle}</span>` : ''}</summary><p>${esc(z.opis)}</p></details></li>`; }).join('')}</ul></section>`).join('')}
   </div>`;
+  $('#szukaj-znaku').oninput = e => {
+    let ile = 0;
+    widok.querySelectorAll('.sgroup').forEach(sekcja => {
+      let wSekcji = 0;
+      sekcja.querySelectorAll('li[data-kod]').forEach(li => { li.hidden = !pasujeZnak(ZNAKI.find(z => z.kod === li.dataset.kod), e.target.value); if (!li.hidden) wSekcji++; });
+      sekcja.hidden = !wSekcji; ile += wSekcji;
+    });
+    $('#ile-znakow').textContent = !e.target.value.trim() ? '' : ile ? `Znaleziono: ${ile}` : 'Nie ma takiego znaku.';
+  };
 }
 function quizZnakow(g) {
   const grupa = g && GRUPY_ZNAKOW.find(x => x[0] === g);

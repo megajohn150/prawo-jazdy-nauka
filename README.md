@@ -43,7 +43,7 @@ pytaniach z WORD, jeden skrypt pobiera i importuje oficjalną bazę ministerstwa
 | **Skrzyżowania** | sytuacje drogowe rysowane z góry (pierwszeństwo, tramwaj, rondo, światła, piesi) |
 | **Egzamin próbny** | 32 pytania jak w WORD: 20 TAK/NIE i 12 A/B/C, 20 s + 15 s / 50 s na pytanie, 25 minut, 74 pkt, próg 68, bez powrotu do pytań |
 | **Przepisy** | 11 krótkich lekcji: liczby, tabele (prędkości, alkohol, odległości), pułapki, pierwsza pomoc, nowe przepisy 2026 |
-| **Znaki** | atlas 94 znaków i sygnałów w SVG z opisami oraz quiz ze wszystkich znaków albo z jednej grupy |
+| **Znaki** | atlas 94 znaków i sygnałów w SVG z opisami i wyszukiwarką oraz quiz ze wszystkich znaków albo z jednej grupy |
 | **Gotowość** | data egzaminu z odliczaniem, pokrycie bazy i ostatnie egzaminy na stronie startowej |
 | **Wyniki** | historia egzaminów z wykresem, przegląd każdej odpowiedzi z filtrem błędnych, skuteczność w działach |
 | **Baza oficjalna** | importer prawdziwej bazy pytań ministerstwa (xlsx + zdjęcia i filmy) |
