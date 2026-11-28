@@ -359,11 +359,11 @@ function egzamin(pula, zrodlo) {
 function przegladEgzaminu(n, swiezy) {
   const e = P.egz[n];
   if (!e) { location.hash = '#/wyniki'; return; }
-  const zdany = e.pkt >= PROG;
+  const zdany = e.pkt >= PROG, zle = e.odp.filter(o => !o[2] && poId(o[0])).length;
   const pozycje = e.odp.map(([id, w, ok, slot, opcje, dobra], k) => {
     const q = poId(id);
     if (!q) return '';
-    return `<li><details><summary><span class="num">${k + 1}</span><span class="mk ${ok ? 'mk-ok' : 'mk-bad'}" aria-label="${ok ? 'dobrze' : 'źle'}">${ok ? IKONA.ok : IKONA.zle}</span><span class="rq">${esc(q.q)}</span>${waga(slot)}</summary>
+    return `<li${ok ? ' class="r-dobra"' : ''}><details><summary><span class="num">${k + 1}</span><span class="mk ${ok ? 'mk-ok' : 'mk-bad'}" aria-label="${ok ? 'dobrze' : 'źle'}">${ok ? IKONA.ok : IKONA.zle}</span><span class="rq">${esc(q.q)}</span>${waga(slot)}</summary>
       <div class="rbody">${media(q, 'nauka')}<p>Twoja odpowiedź: <strong>${tekstOdp(q, opcje, w)}</strong> · poprawna: <strong>${tekstOdp(q, opcje, dobra)}</strong></p>${q.w ? `<p class="exp">${esc(q.w)}</p>` : ''}</div></details></li>`;
   }).join('');
   widok.innerHTML = `<div class="wrap page">
@@ -375,7 +375,9 @@ function przegladEgzaminu(n, swiezy) {
       <div class="row-btns">${btn('Kolejny egzamin', '#/egzamin', 'btn-y')}${btn('Popraw błędy', '#/nauka/bledy', 'btn-line-d')}</div>
     </div>
     <h2>Przegląd odpowiedzi</h2>
+    ${zle ? `<label class="filtr"><input type="checkbox" id="tylko-bledne"> Tylko błędne i pominięte (${zle})</label>` : ''}
     <ol class="review">${pozycje}</ol></div>`;
+  if (zle) $('#tylko-bledne').onchange = ev => widok.querySelector('.review').classList.toggle('tylko-bledne', ev.target.checked);
 }
 
 // ---- 7. wyniki ----

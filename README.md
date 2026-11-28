@@ -44,7 +44,7 @@ pytaniach z WORD, jeden skrypt pobiera i importuje oficjalną bazę ministerstwa
 | **Egzamin próbny** | 32 pytania jak w WORD: 20 TAK/NIE i 12 A/B/C, 20 s + 15 s / 50 s na pytanie, 25 minut, 74 pkt, próg 68, bez powrotu do pytań |
 | **Przepisy** | 11 krótkich lekcji: liczby, tabele (prędkości, alkohol, odległości), pułapki, pierwsza pomoc, nowe przepisy 2026 |
 | **Znaki** | atlas 94 znaków i sygnałów w SVG z opisami oraz quiz ze wszystkich znaków albo z jednej grupy |
-| **Wyniki** | historia egzaminów z wykresem, przegląd każdej odpowiedzi, skuteczność w działach |
+| **Wyniki** | historia egzaminów z wykresem, przegląd każdej odpowiedzi z filtrem błędnych, skuteczność w działach |
 | **Baza oficjalna** | importer prawdziwej bazy pytań ministerstwa (xlsx + zdjęcia i filmy) |
 
 Postęp zapisuje się w `dane/postep.json`, a gdy serwer nie odpowiada, w pamięci przeglądarki.
