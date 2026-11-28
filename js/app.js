@@ -9,7 +9,7 @@ const PROG = 68, MAX = 74;
 const SKLAD = { tn: { 3: 10, 2: 6, 1: 4 }, abc: { 3: 6, 2: 4, 1: 2 } };
 
 // ---- postęp: plik na dysku przez api.php, localStorage jako zapas ----
-let P = { czas: 0, pyt: {}, znaki: {}, egz: [], egzData: '' };
+let P = { czas: 0, pyt: {}, znaki: {}, egz: [], egzData: '', trudne: {} };
 async function wczytaj() {
   let lok = null, plik = null;
   try { lok = JSON.parse(localStorage.getItem('prawojazdy')); } catch {}
@@ -40,7 +40,7 @@ const wszystkie = () => [...PYTANIA, ...OFI()];
 const poId = id => wszystkie().find(q => q.id === id);
 // Po imporcie główną pulą (start, działy, wyniki) jest baza oficjalna; własne pytania zostają pod osobnymi adresami.
 const glowne = () => OFI().length ? OFI() : PYTANIA;
-const dzialPyt = id => id === 'oficjalne' ? OFI() : id === 'wlasne' ? PYTANIA : id === 'wszystko' ? glowne() : id === 'bledy' ? wszystkie().filter(q => doPoprawy(P.pyt[q.id])) : id.startsWith('w-') ? PYTANIA.filter(q => q.d === id.slice(2)) : glowne().filter(q => q.d === id);
+const dzialPyt = id => id === 'oficjalne' ? OFI() : id === 'wlasne' ? PYTANIA : id === 'wszystko' ? glowne() : id === 'bledy' ? wszystkie().filter(q => doPoprawy(P.pyt[q.id])) : id === 'trudne' ? wszystkie().filter(q => P.trudne[q.id]) : id.startsWith('w-') ? PYTANIA.filter(q => q.d === id.slice(2)) : glowne().filter(q => q.d === id);
 const SYTUACJE = { id: 'sytuacje', nazwa: 'Sytuacje na drodze', emblemat: 'A-30', opis: 'Pytania, których działu nie da się rozpoznać po samej treści.' };
 const dzialy = () => dzialPyt(SYTUACJE.id).length ? [...DZIALY, SYTUACJE] : DZIALY;
 function przygotuj(q) {
@@ -85,6 +85,18 @@ function media(q, tryb) {
 const maMedia = q => !!(q.sc || q.z || q.m);
 const tekstOdp = (q, opcje, k) => k === null || k === undefined ? 'brak' : q.t === 'abc' ? `${'ABC'[k]}. ${esc(opcje[k])}` : esc(opcje[k]);
 const odpowiedzi = (q, attrs = '') => `<div class="answers${q.t === 'tn' ? ' answers-tn' : ''}" role="group" aria-label="Odpowiedzi">${q.opcje.map((o, k) => `<button type="button" class="ans" data-k="${k}" ${attrs}>${q.t === 'abc' ? `<span class="key">${'ABC'[k]}</span><span class="lbl">${esc(o)}</span>` : `<span class="key">${esc(o)}</span>`}</button>`).join('')}</div>`;
+
+// ---- gwiazdka „trudne pytanie” (w nauce i w przeglądzie egzaminu) ----
+const napisGwiazdki = t => `<span aria-hidden="true">${t ? '★' : '☆'}</span> ${t ? 'Oznaczone jako trudne' : 'Oznacz jako trudne'}`;
+const gwiazdka = q => `<button type="button" class="star" data-trudne="${esc(q.id)}" aria-pressed="${!!P.trudne[q.id]}">${napisGwiazdki(P.trudne[q.id])}</button>`;
+widok.addEventListener('click', e => {
+  const b = e.target.closest('[data-trudne]');
+  if (!b) return;
+  const id = b.dataset.trudne, t = !P.trudne[id];
+  if (t) P.trudne[id] = 1; else delete P.trudne[id];
+  b.setAttribute('aria-pressed', t); b.innerHTML = napisGwiazdki(t);
+  zapisz();
+});
 
 // ---- trasy ----
 const trasy = [
@@ -181,7 +193,7 @@ function start() {
 
 // ---- 2. nauka ----
 function naukaLista() {
-  const ofi = OFI().length, bledy = dzialPyt('bledy').length;
+  const ofi = OFI().length, bledy = dzialPyt('bledy').length, trudne = dzialPyt('trudne').length;
   const wiersz = (href, kod, nazwa, pod, postep = '') => `<li><a href="${href}">${emblemat(kod)}<span class="sec-txt"><strong>${esc(nazwa)}</strong><span>${pod}</span></span>${postep}</a></li>`;
   widok.innerHTML = `<div class="wrap page">
     <h1>Nauka</h1>
@@ -189,6 +201,7 @@ function naukaLista() {
     <ul class="sections sections-1">
       ${wiersz('#/nauka/wszystko', 'D-1', 'Wszystkie działy', ofi ? 'Mieszanka z całej bazy oficjalnej.' : 'Mieszanka z całego banku.')}
       ${wiersz('#/nauka/bledy', 'A-30', 'Moje błędy', `${bledy} ${odm(bledy, 'pytanie', 'pytania', 'pytań')} z błędem, jeszcze nieopanowane.`)}
+      ${wiersz('#/nauka/trudne', 'A-30', 'Trudne pytania', `${trudne} ${odm(trudne, 'pytanie oznaczone', 'pytania oznaczone', 'pytań oznaczonych')} gwiazdką.`)}
       ${ofi ? wiersz('#/nauka/wlasne', 'B', 'Własne pytania z wyjaśnieniami', `${PYTANIA.length} pytań. ${statDzialu(PYTANIA).opan} opanowanych.`) : ''}
     </ul>
     <h2>Działy</h2>
@@ -204,9 +217,9 @@ function wybierzSerie(lista, n = 10) {
 function seria(id) {
   const lista = dzialPyt(id);
   const d = dzialy().find(x => x.id === id.replace(/^w-/, ''));
-  const nazwa = d ? d.nazwa : { wszystko: 'Wszystkie działy', bledy: 'Moje błędy', oficjalne: 'Baza oficjalna', wlasne: 'Własne pytania' }[id] || '';
+  const nazwa = d ? d.nazwa : { wszystko: 'Wszystkie działy', bledy: 'Moje błędy', trudne: 'Trudne pytania', oficjalne: 'Baza oficjalna', wlasne: 'Własne pytania' }[id] || '';
   if (!lista.length) {
-    widok.innerHTML = `<div class="wrap page narrow"><p class="crumb"><a href="#/nauka">Nauka</a> › ${esc(nazwa)}</p><h1>${esc(nazwa)}</h1><p class="intro">${id === 'bledy' ? 'Brak błędów do poprawy. Tak trzymaj!' : 'Brak pytań.'}</p><div class="row-btns">${btn('Wróć', '#/nauka', 'btn-y')}</div></div>`;
+    widok.innerHTML = `<div class="wrap page narrow"><p class="crumb"><a href="#/nauka">Nauka</a> › ${esc(nazwa)}</p><h1>${esc(nazwa)}</h1><p class="intro">${id === 'bledy' ? 'Brak błędów do poprawy. Tak trzymaj!' : id === 'trudne' ? 'Nie masz oznaczonych pytań. Użyj przycisku „Oznacz jako trudne” pod pytaniem w nauce albo w przeglądzie egzaminu.' : 'Brak pytań.'}</p><div class="row-btns">${btn('Wróć', '#/nauka', 'btn-y')}</div></div>`;
     return;
   }
   const pytania = wybierzSerie(lista).map(przygotuj), wyn = [];
@@ -224,6 +237,7 @@ function seria(id) {
           ${odpowiedzi(q)}
           <div class="feedback" aria-live="polite"></div>
           <div class="next" hidden><button type="button" class="btn btn-y" id="dalej">${i + 1 < pytania.length ? 'Następne pytanie' : 'Podsumowanie'}</button></div>
+          ${gwiazdka(q)}
         </div>
       </div></div>`;
     widok.querySelectorAll('.ans').forEach(b => b.onclick = () => {
@@ -384,7 +398,7 @@ function przegladEgzaminu(n, swiezy) {
     const q = poId(id);
     if (!q) return '';
     return `<li${ok ? ' class="r-dobra"' : ''}><details><summary><span class="num">${k + 1}</span><span class="mk ${ok ? 'mk-ok' : 'mk-bad'}" aria-label="${ok ? 'dobrze' : 'źle'}">${ok ? IKONA.ok : IKONA.zle}</span><span class="rq">${esc(q.q)}</span>${waga(slot)}</summary>
-      <div class="rbody">${media(q, 'nauka')}<p>Twoja odpowiedź: <strong>${tekstOdp(q, opcje, w)}</strong> · poprawna: <strong>${tekstOdp(q, opcje, dobra)}</strong></p>${q.w ? `<p class="exp">${esc(q.w)}</p>` : ''}</div></details></li>`;
+      <div class="rbody">${media(q, 'nauka')}<p>Twoja odpowiedź: <strong>${tekstOdp(q, opcje, w)}</strong> · poprawna: <strong>${tekstOdp(q, opcje, dobra)}</strong></p>${q.w ? `<p class="exp">${esc(q.w)}</p>` : ''}${gwiazdka(q)}</div></details></li>`;
   }).join('');
   widok.innerHTML = `<div class="wrap page">
     <p class="crumb">${swiezy ? 'Koniec egzaminu' : `<a href="#/wyniki">Wyniki</a> › ${data(e.data)}`}</p>

@@ -39,7 +39,7 @@ pytaniach z WORD, jeden skrypt pobiera i importuje oficjalną bazę ministerstwa
 
 | Część | Zawartość |
 |---|---|
-| **Nauka** | 352 własne pytania w 10 działach, każde z wyjaśnieniem. Po imporcie główną pulą jest baza oficjalna. Serie po 10 pytań: błędy, zaległe powtórki (po 1, 3, 7 i 21 dniach), nowe; pytanie jest opanowane po 2 dobrych z rzędu |
+| **Nauka** | 352 własne pytania w 10 działach, każde z wyjaśnieniem. Po imporcie główną pulą jest baza oficjalna. Serie po 10 pytań: błędy, zaległe powtórki (po 1, 3, 7 i 21 dniach), nowe; pytanie jest opanowane po 2 dobrych z rzędu. Trudne pytania oznaczysz gwiazdką i przećwiczysz osobno |
 | **Skrzyżowania** | sytuacje drogowe rysowane z góry (pierwszeństwo, tramwaj, rondo, światła, piesi) |
 | **Egzamin próbny** | 32 pytania jak w WORD: 20 TAK/NIE i 12 A/B/C, 20 s + 15 s / 50 s na pytanie, 25 minut, 74 pkt, próg 68, bez powrotu do pytań |
 | **Przepisy** | 11 krótkich lekcji: liczby, tabele (prędkości, alkohol, odległości), pułapki, pierwsza pomoc, nowe przepisy 2026 |
