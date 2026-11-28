@@ -20,5 +20,11 @@ for (const [tekst, d] of [
   ['Czy w tej sytuacji masz obowiązek zatrzymać pojazd?', 'sytuacje'],
 ]) spr(dzialOficjalny(tekst) === d, tekst + ' → ' + dzialOficjalny(tekst));
 for (const [id] of REGULY) spr(DZIALY.some(d => d.id === id), 'nieznany dział ' + id);
+const dzis = new Date(2026, 2, 28, 15).getTime(); // przez zmianę czasu na letni
+spr(dniDo('2026-03-28', dzis) === 0 && dniDo('2026-03-30', dzis) === 2 && dniDo('2026-03-27', dzis) === -1, 'dni do egzaminu');
+const e = pkt => ({ pkt });
+spr(!gotowosc(80, 100, [e(70), e(70), e(70)], 68).braki.length, 'gotowy');
+spr(gotowosc(79, 100, [e(70), e(70), e(70)], 68).braki.length === 1, 'za małe pokrycie');
+spr(gotowosc(100, 100, [e(70), e(70), e(60)], 68).braki.length === 1 && gotowosc(0, 100, [], 68).braki.length === 2, 'egzaminy i brak danych');
 print(`Powtórki i działy: ${bledy ? bledy + ' błędów' : 'OK'}`);
 if (bledy) quit(1);

@@ -21,6 +21,22 @@ function kolejnosc(s, teraz) {
   return (termin <= teraz ? 1 : 3) + Math.min(termin / 1e14, .99);
 }
 
+// ---- gotowość do egzaminu ----
+// Dni od dziś do daty 'RRRR-MM-DD' (czas lokalny); zaokrąglenie znosi zmianę czasu.
+function dniDo(data, teraz) {
+  const d = new Date(teraz); d.setHours(0, 0, 0, 0);
+  return Math.round((new Date(data + 'T00:00') - d) / DOBA);
+}
+// Gotowość: min. 80% bazy przerobione i 3 ostatnie egzaminy zdane.
+function gotowosc(widziane, ile, egzaminy, prog) {
+  const ost = egzaminy.slice(-5), pokrycie = ile ? Math.floor(100 * widziane / ile) : 0;
+  const zdane = ost.filter(e => e.pkt >= prog).length;
+  const braki = [];
+  if (pokrycie < 80) braki.push('przerób co najmniej 80% bazy');
+  if (egzaminy.length < 3 || egzaminy.slice(-3).some(e => e.pkt < prog)) braki.push('zdaj 3 egzaminy próbne z rzędu');
+  return { pokrycie, zdane, ostatnich: ost.length, braki };
+}
+
 // ---- działy bazy oficjalnej ----
 // Baza ministerstwa nie ma działów, więc zgadujemy po treści. Wygrywa pierwsza pasująca reguła.
 const REGULY = [

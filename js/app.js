@@ -9,7 +9,7 @@ const PROG = 68, MAX = 74;
 const SKLAD = { tn: { 3: 10, 2: 6, 1: 4 }, abc: { 3: 6, 2: 4, 1: 2 } };
 
 // ---- postęp: plik na dysku przez api.php, localStorage jako zapas ----
-let P = { czas: 0, pyt: {}, znaki: {}, egz: [] };
+let P = { czas: 0, pyt: {}, znaki: {}, egz: [], egzData: '' };
 async function wczytaj() {
   let lok = null, plik = null;
   try { lok = JSON.parse(localStorage.getItem('prawojazdy')); } catch {}
@@ -129,6 +129,23 @@ function statDzialu(lista) {
 function zdaneZRzedu() { let k = 0; for (let i = P.egz.length - 1; i >= 0 && P.egz[i].pkt >= PROG; i--) k++; return k; }
 
 // ---- 1. start ----
+function odliczanie() {
+  if (!P.egzData) return 'Ustaw datę, żeby widzieć, ile dni zostało.';
+  const n = dniDo(P.egzData, Date.now());
+  return n < 0 ? 'Ta data już minęła.' : n === 0 ? 'Egzamin jest dzisiaj. Powodzenia!' : n === 1 ? 'Egzamin już jutro.' : `Do egzaminu: <strong>${n} dni</strong>.`;
+}
+function panelGotowosci(s) {
+  const g = gotowosc(s.widz, s.ile, P.egz, PROG);
+  return `<section class="ready" aria-labelledby="gotowosc-h">
+    <h2 id="gotowosc-h">Gotowość do egzaminu</h2>
+    <p class="verdict ${g.braki.length ? '' : 'v-ok'}">${g.braki.length ? `Jeszcze nie: ${g.braki.join(' i ')}.` : IKONA.ok + 'Wygląda na to, że możesz iść na egzamin.'}</p>
+    <dl>
+      <div><dt>Przerobiona baza</dt><dd>${miernik(s.widz, s.ile)}<span class="num">${s.widz}/${s.ile} (${g.pokrycie}%)</span></dd></div>
+      <div><dt>Ostatnie egzaminy</dt><dd>${g.ostatnich ? `zdane ${g.zdane} z ${g.ostatnich}` : 'jeszcze żadnego'}</dd></div>
+    </dl>
+    <p class="ready-date"><label>Data egzaminu <input type="date" id="egz-data" value="${esc(P.egzData)}"></label> <span id="odliczanie" role="status">${odliczanie()}</span></p>
+  </section>`;
+}
 function start() {
   const s = statDzialu(glowne()), ost = P.egz.slice(-5), rzad = zdaneZRzedu();
   const sr = ost.length ? Math.round(ost.reduce((a, e) => a + e.pkt, 0) / ost.length) : null;
@@ -151,12 +168,15 @@ function start() {
   </section>
   <div class="wrap page">
     ${bledy ? `<p class="notice">${znak('A-30', 'notice-sign', { ozdobny: true })}<span>Masz <strong>${bledy}</strong> ${odm(bledy, 'pytanie', 'pytania', 'pytań')} do poprawy.</span> <a href="#/nauka/bledy">Popraw błędy</a></p>` : ''}
+    ${panelGotowosci(s)}
     <h2>Działy</h2>
     <ul class="sections">${dzialy().map(d => { const t = statDzialu(dzialPyt(d.id)); return `
       <li><a href="#/nauka/${d.id}">${emblemat(d.emblemat)}<span class="sec-txt"><strong>${esc(d.nazwa)}</strong><span>${esc(d.opis)}</span></span><span class="sec-prog"><span class="num">${t.opan}/${t.ile}</span>${miernik(t.opan, t.ile)}</span></a></li>`; }).join('')}
     </ul>
     <p class="foot">${OFI().length ? `Postęp liczony na oficjalnej bazie (${OFI().length} pytań, działy przypisane automatycznie po treści). <a href="#/oficjalne">Szczegóły</a>` : 'Masz tu własny bank pytań. Prawdziwe pytania ministerstwa (ze zdjęciami i filmami) możesz zaimportować: <a href="#/oficjalne">Baza oficjalna</a>.'}</p>
   </div>`;
+  // Bez przerysowania strony: pole daty zgłasza zmianę już w trakcie wpisywania.
+  $('#egz-data').onchange = e => { P.egzData = e.target.value; zapisz(); $('#odliczanie').innerHTML = odliczanie(); };
 }
 
 // ---- 2. nauka ----
