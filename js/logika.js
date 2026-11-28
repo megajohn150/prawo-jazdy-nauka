@@ -46,6 +46,19 @@ function pasujeZnak(z, szukane) {
   return !s || kod.startsWith(s) || kod.replace('-', '').startsWith(s) || uprosc(z.nazwa).includes(s);
 }
 
+// ---- kopia postępu ----
+// Plik z zewnątrz trafia do HTML i na dysk, więc przyjmujemy tylko dokładny kształt postępu.
+function poprawnyPostep(x) {
+  const obiekt = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  const liczby = a => Array.isArray(a) && a.every(Number.isFinite);
+  const slownik = (o, ok) => o === undefined || obiekt(o) && Object.values(o).every(ok);
+  const odpowiedz = o => Array.isArray(o) && typeof o[0] === 'string' && (o[1] === null || Number.isFinite(o[1])) && liczby([o[2], o[3], o[5]])
+    && Array.isArray(o[4]) && o[4].every(t => typeof t === 'string');
+  return obiekt(x) && obiekt(x.pyt) && Array.isArray(x.egz) && slownik(x.pyt, liczby) && slownik(x.znaki, liczby) && slownik(x.trudne, v => v === 1)
+    && x.egz.every(e => obiekt(e) && liczby([e.data, e.pkt]) && Array.isArray(e.odp) && e.odp.every(odpowiedz))
+    && (x.egzData === undefined || x.egzData === '' || /^\d{4}-\d\d-\d\d$/.test(x.egzData));
+}
+
 // ---- działy bazy oficjalnej ----
 // Baza ministerstwa nie ma działów, więc zgadujemy po treści. Wygrywa pierwsza pasująca reguła.
 const REGULY = [

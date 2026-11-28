@@ -9,7 +9,8 @@ const PROG = 68, MAX = 74;
 const SKLAD = { tn: { 3: 10, 2: 6, 1: 4 }, abc: { 3: 6, 2: 4, 1: 2 } };
 
 // ---- postęp: plik na dysku przez api.php, localStorage jako zapas ----
-let P = { czas: 0, pyt: {}, znaki: {}, egz: [], egzData: '', trudne: {} };
+const PUSTY = () => ({ czas: 0, pyt: {}, znaki: {}, egz: [], egzData: '', trudne: {} });
+let P = PUSTY();
 async function wczytaj() {
   let lok = null, plik = null;
   try { lok = JSON.parse(localStorage.getItem('prawojazdy')); } catch {}
@@ -28,6 +29,26 @@ function zapisz() {
       uwaga(r.ok ? '' : 'Postęp zapisany tylko w przeglądarce (serwer nie przyjął zapisu).');
     } catch { uwaga('Postęp zapisany tylko w przeglądarce. Uruchom aplikację przez start.command, żeby zapisywał się na dysku.'); }
   }, 300);
+}
+function eksportuj() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(P)], { type: 'application/json' }));
+  a.download = `prawo-jazdy-postep-${new Date().toLocaleDateString('sv-SE')}.json`; // sv-SE daje RRRR-MM-DD
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function importuj(plik) {
+  let x = null;
+  try { x = JSON.parse(await plik.text()); } catch {}
+  if (!poprawnyPostep(x)) return alert('To nie jest plik postępu z tej aplikacji. Nic nie zostało zmienione.');
+  if (!confirm('Wczytać postęp z pliku? Obecny postęp zostanie zastąpiony.')) return;
+  P = { ...PUSTY(), ...x };
+  zapisz(); trasa();
+}
+function resetuj() {
+  if (!confirm('Usunąć cały postęp: odpowiedzi, egzaminy, quiz znaków i gwiazdki? Tego nie da się cofnąć, chyba że masz pobraną kopię.')) return;
+  P = { ...PUSTY(), egzData: P.egzData };
+  zapisz(); trasa();
 }
 function uwaga(t) { const u = $('#save'); u.textContent = t; u.hidden = !t; }
 function zapiszOdp(id, ok) {
@@ -436,8 +457,15 @@ function wyniki() {
       ${dzialy().map(d => { let ok = 0, wsz = 0; const lista = dzialPyt(d.id); for (const q of lista) { const s = P.pyt[q.id]; if (s) { ok += s[0]; wsz += s[0] + s[1]; } } const t = statDzialu(lista);
         return `<tr><td><a href="#/nauka/${d.id}">${esc(d.nazwa)}</a></td><td><span class="cell-prog">${miernik(t.opan, t.ile)}<span class="num">${t.opan}/${t.ile}</span></span></td><td class="num">${wsz ? Math.round(100 * ok / wsz) + '%' : '–'}</td></tr>`; }).join('')}
     </tbody></table></div>
-    <p class="foot">Postęp jest zapisywany w pliku <code>dane/postep.json</code> (i w przeglądarce).</p>
+    <h2>Twój postęp</h2>
+    <p class="intro">Postęp jest zapisywany w pliku <code>dane/postep.json</code> (i w przeglądarce). Kopię możesz pobrać i wczytać na innym komputerze.</p>
+    <div class="row-btns"><button type="button" class="btn btn-line-d" id="eksport">Pobierz kopię</button><button type="button" class="btn btn-line-d" id="import">Wczytaj kopię</button><button type="button" class="btn btn-line-d" id="reset">Zacznij od nowa</button>
+      <input type="file" id="plik" accept=".json,application/json" hidden></div>
   </div>`;
+  $('#eksport').onclick = eksportuj;
+  $('#import').onclick = () => $('#plik').click();
+  $('#plik').onchange = ev => ev.target.files[0] && importuj(ev.target.files[0]);
+  $('#reset').onclick = resetuj;
 }
 
 // ---- 8–9. przepisy ----

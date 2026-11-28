@@ -29,5 +29,12 @@ spr(gotowosc(100, 100, [e(70), e(70), e(60)], 68).braki.length === 1 && gotowosc
 const a7 = { kod: 'A-7', nazwa: 'Ustąp pierwszeństwa' };
 for (const s of ['', 'a-7', 'A7', 'ustap', 'PIERWSZEŃ']) spr(pasujeZnak(a7, s), 'szukanie: ' + s);
 for (const s of ['b-7', '7', 'stop']) spr(!pasujeZnak(a7, s), 'nie powinno pasować: ' + s);
+const kopia = () => ({ pyt: { a: [1, 0, 1, 5, 1] }, znaki: { 'A-7': [1, 0, 1] }, trudne: { a: 1 }, egzData: '2026-12-01', egz: [{ data: 1, pkt: 70, zrodlo: 'mix', odp: [['a', null, 0, 3, ['TAK', 'NIE'], 0]] }] });
+spr(poprawnyPostep(kopia()) && poprawnyPostep({ czas: 1, pyt: {}, egz: [] }), 'dobra i stara kopia');
+for (const [opis, psuj] of [
+  ['brak pyt', k => delete k.pyt], ['HTML w punktach', k => k.egz[0].pkt = '<img>'], ['HTML w wadze', k => k.egz[0].odp[0][3] = '<img>'],
+  ['zła data', k => k.egzData = '"><img>'], ['zły wpis pytania', k => k.pyt.a = 'x'], ['znaki jako null', k => k.znaki = null],
+]) { const k = kopia(); psuj(k); spr(!poprawnyPostep(k), 'kopia: ' + opis); }
+for (const x of [null, [], 'tekst', {}]) spr(!poprawnyPostep(x), 'kopia: ' + JSON.stringify(x));
 print(`Powtórki i działy: ${bledy ? bledy + ' błędów' : 'OK'}`);
 if (bledy) quit(1);

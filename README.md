@@ -45,7 +45,7 @@ pytaniach z WORD, jeden skrypt pobiera i importuje oficjalną bazę ministerstwa
 | **Przepisy** | 11 krótkich lekcji: liczby, tabele (prędkości, alkohol, odległości), pułapki, pierwsza pomoc, nowe przepisy 2026 |
 | **Znaki** | atlas 94 znaków i sygnałów w SVG z opisami i wyszukiwarką oraz quiz ze wszystkich znaków albo z jednej grupy |
 | **Gotowość** | data egzaminu z odliczaniem, pokrycie bazy i ostatnie egzaminy na stronie startowej |
-| **Wyniki** | historia egzaminów z wykresem, przegląd każdej odpowiedzi z filtrem błędnych, skuteczność w działach |
+| **Wyniki** | historia egzaminów z wykresem, przegląd każdej odpowiedzi z filtrem błędnych, skuteczność w działach; kopia postępu, jej wczytanie i reset |
 | **Baza oficjalna** | importer prawdziwej bazy pytań ministerstwa (xlsx + zdjęcia i filmy) |
 
 Postęp zapisuje się w `dane/postep.json`, a gdy serwer nie odpowiada, w pamięci przeglądarki.
