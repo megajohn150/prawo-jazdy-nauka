@@ -39,7 +39,7 @@ pytaniach z WORD, jeden skrypt pobiera i importuje oficjalną bazę ministerstwa
 
 | Część | Zawartość |
 |---|---|
-| **Nauka** | 352 własne pytania w 10 działach, każde z wyjaśnieniem. Serie po 10 pytań: najpierw błędy, potem nowe pytania |
+| **Nauka** | 352 własne pytania w 10 działach, każde z wyjaśnieniem. Po imporcie główną pulą jest baza oficjalna. Serie po 10 pytań: błędy, zaległe powtórki (po 1, 3, 7 i 21 dniach), nowe; pytanie jest opanowane po 2 dobrych z rzędu |
 | **Skrzyżowania** | sytuacje drogowe rysowane z góry (pierwszeństwo, tramwaj, rondo, światła, piesi) |
 | **Egzamin próbny** | 32 pytania jak w WORD: 20 TAK/NIE i 12 A/B/C, 20 s + 15 s / 50 s na pytanie, 25 minut, 74 pkt, próg 68, bez powrotu do pytań |
 | **Przepisy** | 11 krótkich lekcji: liczby, tabele (prędkości, alkohol, odległości), pułapki, pierwsza pomoc, nowe przepisy 2026 |
@@ -104,6 +104,7 @@ Skrypt sprawdza:
 
 - poprawność całego banku pytań (odpowiedzi, punkty, wyjaśnienia, istniejące znaki i sceny),
 - czy pytań każdej wagi starczy na egzamin,
+- powtórki i przypisywanie działów,
 - znaki i lekcje,
 - składnię JS i PHP,
 - importer na sztucznym pliku xlsx, łącznie z konwersją WMV, jeśli jest `ffmpeg`.
@@ -116,6 +117,7 @@ start.command                  uruchomienie serwera dwuklikiem
 api.php                        zapis postępu do dane/postep.json
 css/styl.css                   wygląd
 js/app.js                      nauka, egzamin, lekcje, znaki, wyniki
+js/logika.js                   powtórki i działy bazy oficjalnej
 dane/znaki.js                  znaki drogowe rysowane w SVG
 dane/sceny.js                  rysunki skrzyżowań
 dane/pytania1.js, pytania2.js  własny bank pytań z wyjaśnieniami
@@ -123,7 +125,7 @@ dane/lekcje.js                 przepisy w pigułce
 pobierz_baze.py                pobranie bazy i multimediów kat. B z gov.pl + konwersja filmów
 importuj.php                   import oficjalnej bazy ministerstwa (xlsx → oficjalne/pytania.js)
 oficjalne/                     zaimportowane pytania i multimedia (tworzy się samo, nie trafia do repo)
-testy/                         test.sh i test_importu.php
+testy/                         test.sh, test_logiki.js i test_importu.php
 zrzuty/                        zrzuty ekranu do tego pliku
 ```
 
@@ -150,5 +152,6 @@ Nowe pytania dopisuj **na końcu** listy działu. Identyfikator to numer na liś
 - **Własne pytania nie pochodzą z bazy ministerstwa.** Wygenerowała je AI na podstawie przepisów i nikt ich nie zweryfikował. Kilka reguł zostało sprawdzonych w źródłach internetowych (m.in. B-21/B-23, art. 49, nowe przepisy 2026). Jeśli coś wygląda na błąd, popraw to w pliku z pytaniami.
 - **Przepisy z 2026 r.** (prawo jazdy od 17 lat, okres próbny od września 2026) opisano według stanu z listopada 2026. Mogą się jeszcze zmienić. Planowana jest też reforma egzaminu (mniej pytań).
 - **Znaki mają uproszczone piktogramy.** Kształty i kolory są prawdziwe, ale rysunki w środku są schematyczne.
+- **Działy bazy oficjalnej są zgadywane po treści pytania** (reguły w `js/logika.js`), bo ministerstwo ich nie podaje. Część przypisań jest błędna, a pytania nierozpoznane trafiają do „Sytuacji na drodze”.
 - **Pytania oficjalne nie mają wyjaśnień**: w nauce widzisz tylko poprawną odpowiedź. Wyjaśnienia mają własne pytania i lekcje.
 - **Na prawdziwym egzaminie** w części podstawowej prawie każde pytanie ma zdjęcie lub film. Bez importu bazy oficjalnej ćwiczysz wiedzę, ale nie „czytanie” zdjęć z WORD.

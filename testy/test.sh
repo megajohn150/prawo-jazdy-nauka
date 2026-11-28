@@ -24,6 +24,7 @@ const ile = (t, p) => PYTANIA.filter(q => q.t === t && q.p === p).length;
 for (const [t, sklad] of [["tn", { 3: 10, 2: 6, 1: 4 }], ["abc", { 3: 6, 2: 4, 1: 2 }]]) for (const p in sklad) spr(ile(t, +p) >= sklad[p] * 2, `za mało pytań ${t} za ${p} pkt`);
 print(`${PYTANIA.length} pytań, ${ZNAKI.length} znaków, ${LEKCJE.length} lekcji: ${bledy ? bledy + " błędów" : "OK"}`);
 ' || exit 1
+$JSC dane/pytania1.js dane/pytania2.js js/logika.js testy/test_logiki.js || exit 1
 $JSC dane/znaki.js dane/sceny.js dane/pytania1.js dane/pytania2.js dane/lekcje.js -e 'checkSyntax("js/app.js")' && echo "js/app.js: składnia OK"
 $PHP -l api.php >/dev/null && $PHP -l importuj.php >/dev/null && echo "PHP: składnia OK"
 $PHP testy/test_importu.php | tail -1

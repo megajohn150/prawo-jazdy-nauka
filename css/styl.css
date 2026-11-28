@@ -54,7 +54,7 @@ code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .
 .btn-line-d { color: var(--ink); border-color: var(--ink); background: transparent; }
 .btn-line-d:hover { background: var(--ink); color: #fff; }
 .btn-sm { min-height: 40px; padding: 8px 16px; }
-.btn[hidden] { display: none; }
+.btn[hidden], .nav[hidden] { display: none; }
 .row-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.75rem; }
 
 /* Start: pasmo asfaltu */

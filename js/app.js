@@ -31,16 +31,18 @@ function zapisz() {
 }
 function uwaga(t) { const u = $('#save'); u.textContent = t; u.hidden = !t; }
 function zapiszOdp(id, ok) {
-  const s = P.pyt[id] || [0, 0, 0, 0];
-  s[ok ? 0 : 1]++; s[2] = ok ? 1 : 0; s[3] = Date.now();
-  P.pyt[id] = s;
+  P.pyt[id] = poOdpowiedzi(P.pyt[id], ok, Date.now());
 }
 
 // ---- pytania: własne + oficjalne (jeśli zaimportowane) ----
 const OFI = () => window.OFICJALNE || [];
 const wszystkie = () => [...PYTANIA, ...OFI()];
 const poId = id => wszystkie().find(q => q.id === id);
-const dzialPyt = id => id === 'oficjalne' ? OFI() : id === 'wszystko' ? PYTANIA : id === 'bledy' ? wszystkie().filter(q => P.pyt[q.id] && !P.pyt[q.id][2]) : PYTANIA.filter(q => q.d === id);
+// Po imporcie główną pulą (start, działy, wyniki) jest baza oficjalna; własne pytania zostają pod osobnymi adresami.
+const glowne = () => OFI().length ? OFI() : PYTANIA;
+const dzialPyt = id => id === 'oficjalne' ? OFI() : id === 'wlasne' ? PYTANIA : id === 'wszystko' ? glowne() : id === 'bledy' ? wszystkie().filter(q => doPoprawy(P.pyt[q.id])) : id.startsWith('w-') ? PYTANIA.filter(q => q.d === id.slice(2)) : glowne().filter(q => q.d === id);
+const SYTUACJE = { id: 'sytuacje', nazwa: 'Sytuacje na drodze', emblemat: 'A-30', opis: 'Pytania, których działu nie da się rozpoznać po samej treści.' };
+const dzialy = () => dzialPyt(SYTUACJE.id).length ? [...DZIALY, SYTUACJE] : DZIALY;
 function przygotuj(q) {
   if (q.t === 'tn') return { ...q, opcje: ['TAK', 'NIE'], dobra: q.a ? 0 : 1 };
   if (q.ok !== undefined) return { ...q, opcje: q.o, dobra: q.ok }; // oficjalne: kolejność jak na egzaminie
@@ -100,9 +102,17 @@ const trasy = [
 ];
 let sprzatanie = () => {};
 function fokus() { scrollTo(0, 0); const h = widok.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+let trwaEgzamin = false;
+const ustawEgzamin = t => { trwaEgzamin = t; $('.nav').hidden = t; };
+addEventListener('beforeunload', e => { if (trwaEgzamin) { e.preventDefault(); e.returnValue = ''; } });
 function trasa() {
   const h = location.hash;
   if (h && !h.startsWith('#/')) return; // np. link „Przejdź do treści” (#main) – zostaw bieżący widok
+  if (trwaEgzamin) {
+    if (h === '#/egzamin') return;
+    if (!confirm('Przerwać egzamin? Wynik nie zostanie zapisany.')) { history.replaceState(null, '', '#/egzamin'); return; }
+    ustawEgzamin(false);
+  }
   sprzatanie(); sprzatanie = () => {};
   for (const [re, f] of trasy) { const m = h.match(re); if (m) { f(m); break; } }
   const sekcja = '#/' + (h.split('/')[1] || '');
@@ -113,14 +123,14 @@ function trasa() {
 // ---- statystyki ----
 function statDzialu(lista) {
   let opan = 0, widz = 0;
-  for (const q of lista) { const s = P.pyt[q.id]; if (s) { widz++; if (s[2]) opan++; } }
+  for (const q of lista) { const s = P.pyt[q.id]; if (s) { widz++; if (opanowane(s)) opan++; } }
   return { opan, widz, ile: lista.length, proc: lista.length ? Math.round(100 * opan / lista.length) : 0 };
 }
 function zdaneZRzedu() { let k = 0; for (let i = P.egz.length - 1; i >= 0 && P.egz[i].pkt >= PROG; i--) k++; return k; }
 
 // ---- 1. start ----
 function start() {
-  const s = statDzialu(PYTANIA), ost = P.egz.slice(-5), rzad = zdaneZRzedu();
+  const s = statDzialu(glowne()), ost = P.egz.slice(-5), rzad = zdaneZRzedu();
   const sr = ost.length ? Math.round(ost.reduce((a, e) => a + e.pkt, 0) / ost.length) : null;
   const bledy = dzialPyt('bledy').length;
   widok.innerHTML = `
@@ -142,10 +152,10 @@ function start() {
   <div class="wrap page">
     ${bledy ? `<p class="notice">${znak('A-30', 'notice-sign', { ozdobny: true })}<span>Masz <strong>${bledy}</strong> ${odm(bledy, 'pytanie', 'pytania', 'pytań')} do poprawy.</span> <a href="#/nauka/bledy">Popraw błędy</a></p>` : ''}
     <h2>Działy</h2>
-    <ul class="sections">${DZIALY.map(d => { const t = statDzialu(d.pyt); return `
+    <ul class="sections">${dzialy().map(d => { const t = statDzialu(dzialPyt(d.id)); return `
       <li><a href="#/nauka/${d.id}">${emblemat(d.emblemat)}<span class="sec-txt"><strong>${esc(d.nazwa)}</strong><span>${esc(d.opis)}</span></span><span class="sec-prog"><span class="num">${t.opan}/${t.ile}</span>${miernik(t.opan, t.ile)}</span></a></li>`; }).join('')}
     </ul>
-    <p class="foot">${OFI().length ? `Zaimportowana baza oficjalna: ${OFI().length} pytań. <a href="#/oficjalne">Szczegóły</a>` : 'Masz tu własny bank pytań. Prawdziwe pytania ministerstwa (ze zdjęciami i filmami) możesz zaimportować: <a href="#/oficjalne">Baza oficjalna</a>.'}</p>
+    <p class="foot">${OFI().length ? `Postęp liczony na oficjalnej bazie (${OFI().length} pytań, działy przypisane automatycznie po treści). <a href="#/oficjalne">Szczegóły</a>` : 'Masz tu własny bank pytań. Prawdziwe pytania ministerstwa (ze zdjęciami i filmami) możesz zaimportować: <a href="#/oficjalne">Baza oficjalna</a>.'}</p>
   </div>`;
 }
 
@@ -155,26 +165,26 @@ function naukaLista() {
   const wiersz = (href, kod, nazwa, pod, postep = '') => `<li><a href="${href}">${emblemat(kod)}<span class="sec-txt"><strong>${esc(nazwa)}</strong><span>${pod}</span></span>${postep}</a></li>`;
   widok.innerHTML = `<div class="wrap page">
     <h1>Nauka</h1>
-    <p class="intro">Serie po 10 pytań. Najpierw trafiają się pytania z ostatnio błędną odpowiedzią, potem te jeszcze niewidziane. Po każdej odpowiedzi – wyjaśnienie.</p>
+    <p class="intro">Serie po 10 pytań. Najpierw ostatnio błędne, potem zaległe powtórki i nowe. Pytanie jest opanowane po 2 dobrych odpowiedziach z rzędu. Własne pytania mają wyjaśnienia.</p>
     <ul class="sections sections-1">
-      ${wiersz('#/nauka/wszystko', 'D-1', 'Wszystkie działy', 'Mieszanka z całego banku.')}
-      ${wiersz('#/nauka/bledy', 'A-30', 'Moje błędy', `${bledy} ${odm(bledy, 'pytanie', 'pytania', 'pytań')} z ostatnio błędną odpowiedzią.`)}
-      ${ofi ? wiersz('#/nauka/oficjalne', 'MI', 'Baza oficjalna', `${ofi} pytań ministerstwa. ${statDzialu(OFI()).opan} opanowanych.`) : ''}
+      ${wiersz('#/nauka/wszystko', 'D-1', 'Wszystkie działy', ofi ? 'Mieszanka z całej bazy oficjalnej.' : 'Mieszanka z całego banku.')}
+      ${wiersz('#/nauka/bledy', 'A-30', 'Moje błędy', `${bledy} ${odm(bledy, 'pytanie', 'pytania', 'pytań')} z błędem, jeszcze nieopanowane.`)}
+      ${ofi ? wiersz('#/nauka/wlasne', 'B', 'Własne pytania z wyjaśnieniami', `${PYTANIA.length} pytań. ${statDzialu(PYTANIA).opan} opanowanych.`) : ''}
     </ul>
     <h2>Działy</h2>
-    <ul class="sections">${DZIALY.map(d => { const t = statDzialu(d.pyt); return wiersz(`#/nauka/${d.id}`, d.emblemat, d.nazwa, `${t.widz} z ${t.ile} przerobionych`, `<span class="sec-prog"><span class="num">${t.proc}%</span>${miernik(t.opan, t.ile)}</span>`); }).join('')}</ul>
+    <ul class="sections">${dzialy().map(d => { const t = statDzialu(dzialPyt(d.id)); return wiersz(`#/nauka/${d.id}`, d.emblemat, d.nazwa, `${t.widz} z ${t.ile} przerobionych`, `<span class="sec-prog"><span class="num">${t.proc}%</span>${miernik(t.opan, t.ile)}</span>`); }).join('')}</ul>
   </div>`;
 }
 
 // ---- 3. seria pytań ----
 function wybierzSerie(lista, n = 10) {
-  const wg = q => { const s = P.pyt[q.id]; if (!s) return 1; if (!s[2]) return 0; return 2 + s[0] / (s[0] + s[1] + 1); };
+  const teraz = Date.now(), wg = q => kolejnosc(P.pyt[q.id], teraz);
   return tasuj(lista).sort((a, b) => wg(a) - wg(b)).slice(0, n);
 }
 function seria(id) {
   const lista = dzialPyt(id);
-  const d = DZIALY.find(x => x.id === id);
-  const nazwa = d ? d.nazwa : { wszystko: 'Wszystkie działy', bledy: 'Moje błędy', oficjalne: 'Baza oficjalna' }[id] || '';
+  const d = dzialy().find(x => x.id === id.replace(/^w-/, ''));
+  const nazwa = d ? d.nazwa : { wszystko: 'Wszystkie działy', bledy: 'Moje błędy', oficjalne: 'Baza oficjalna', wlasne: 'Własne pytania' }[id] || '';
   if (!lista.length) {
     widok.innerHTML = `<div class="wrap page narrow"><p class="crumb"><a href="#/nauka">Nauka</a> › ${esc(nazwa)}</p><h1>${esc(nazwa)}</h1><p class="intro">${id === 'bledy' ? 'Brak błędów do poprawy. Tak trzymaj!' : 'Brak pytań.'}</p><div class="row-btns">${btn('Wróć', '#/nauka', 'btn-y')}</div></div>`;
     return;
@@ -310,16 +320,18 @@ function egzamin(pula, zrodlo) {
   const dalej = () => {
     const q = lista[i];
     odp.push([q.id, wybor, wybor === q.dobra, q.slot, q.opcje, q.dobra]);
-    if (wybor !== null) zapiszOdp(q.id, wybor === q.dobra); else zapiszOdp(q.id, false);
+    if (wybor !== null) zapiszOdp(q.id, wybor === q.dobra);
     i++;
     if (i < lista.length && Date.now() < koniecCalosci) { pokaz(); fokus(); } else koniec();
   };
   const koniec = () => {
     clearInterval(tik);
+    ustawEgzamin(false);
     while (odp.length < lista.length) { const q = lista[odp.length]; odp.push([q.id, null, false, q.slot, q.opcje, q.dobra]); }
     const pkt = odp.reduce((a, o) => a + (o[2] ? o[3] : 0), 0);
     P.egz.push({ data: Date.now(), pkt, zrodlo, odp: odp.map(([id, w, ok, slot, opcje, dobra]) => [id, w, ok ? 1 : 0, slot, opcje, dobra]) });
     zapisz();
+    history.replaceState(null, '', `#/wyniki/${P.egz.length - 1}`);
     przegladEgzaminu(P.egz.length - 1, true);
     fokus();
   };
@@ -338,6 +350,7 @@ function egzamin(pula, zrodlo) {
     }
   }, 200);
   sprzatanie = () => clearInterval(tik);
+  ustawEgzamin(true);
   pokaz();
   fokus();
 }
@@ -358,7 +371,7 @@ function przegladEgzaminu(n, swiezy) {
     <div class="result ${zdany ? 'r-ok' : 'r-bad'}">
       <h1 class="display-num">${e.pkt}/${MAX} pkt – wynik ${zdany ? 'pozytywny' : 'negatywny'}</h1>
       <div class="scorebar" aria-hidden="true"><i style="width:${e.pkt / MAX * 100}%"></i><b style="left:${PROG / MAX * 100}%"></b></div>
-      <p class="intro">${zdany ? 'Gratulacje! Powtórz to kilka razy z rzędu – wtedy można iść na egzamin.' : `Brakuje ${PROG - e.pkt} pkt do progu ${PROG}.`} Błędnych odpowiedzi: ${e.odp.filter(o => !o[2]).length}.</p>
+      <p class="intro">${zdany ? 'Gratulacje! Powtórz to kilka razy z rzędu – wtedy można iść na egzamin.' : `Brakuje ${PROG - e.pkt} pkt do progu ${PROG}.`} Błędnych odpowiedzi: ${e.odp.filter(o => !o[2] && o[1] !== null).length}, bez odpowiedzi: ${e.odp.filter(o => o[1] === null).length}.</p>
       <div class="row-btns">${btn('Kolejny egzamin', '#/egzamin', 'btn-y')}${btn('Popraw błędy', '#/nauka/bledy', 'btn-line-d')}</div>
     </div>
     <h2>Przegląd odpowiedzi</h2>
@@ -384,7 +397,7 @@ function wyniki() {
     </tbody></table></div>` : '<p class="empty">Nie masz jeszcze żadnego egzaminu. <a href="#/egzamin">Zrób pierwszy.</a></p>'}
     <h2>Skuteczność w działach</h2>
     <div class="tablewrap"><table><thead><tr><th>Dział</th><th>Opanowane</th><th>Poprawne odpowiedzi</th></tr></thead><tbody>
-      ${DZIALY.map(d => { let ok = 0, wsz = 0; for (const q of d.pyt) { const s = P.pyt[q.id]; if (s) { ok += s[0]; wsz += s[0] + s[1]; } } const t = statDzialu(d.pyt);
+      ${dzialy().map(d => { let ok = 0, wsz = 0; const lista = dzialPyt(d.id); for (const q of lista) { const s = P.pyt[q.id]; if (s) { ok += s[0]; wsz += s[0] + s[1]; } } const t = statDzialu(lista);
         return `<tr><td><a href="#/nauka/${d.id}">${esc(d.nazwa)}</a></td><td><span class="cell-prog">${miernik(t.opan, t.ile)}<span class="num">${t.opan}/${t.ile}</span></span></td><td class="num">${wsz ? Math.round(100 * ok / wsz) + '%' : '–'}</td></tr>`; }).join('')}
     </tbody></table></div>
     <p class="foot">Postęp jest zapisywany w pliku <code>dane/postep.json</code> (i w przeglądarce).</p>
@@ -397,7 +410,7 @@ function lekcjeLista() {
   widok.innerHTML = `<div class="wrap page">
     <h1>Przepisy w pigułce</h1>
     <p class="intro">Najważniejsze zasady, liczby i pułapki – krótko, z odnośnikami do pytań.</p>
-    <ol class="sections sections-1 lessons">${LEKCJE.map(l => { const d = DZIALY.find(x => x.id === l.id), n = d ? d.pyt.length : 0;
+    <ol class="sections sections-1 lessons">${LEKCJE.map(l => { const d = DZIALY.find(x => x.id === l.id), n = d ? dzialPyt(d.id).length : 0;
       return `<li><a href="#/lekcje/${l.id}">${emblemat(d ? d.emblemat : 'B')}<span class="sec-txt"><strong>${esc(l.tytul)}</strong><span>${d ? `${n} ${odm(n, 'pytanie', 'pytania', 'pytań')} w dziale` : 'Zasady, czas, punktacja'}</span></span></a></li>`; }).join('')}</ol>
   </div>`;
 }
@@ -410,7 +423,7 @@ function lekcja(id) {
     <p class="crumb"><a href="#/lekcje">Przepisy</a> › ${esc(l.tytul)}</p>
     <h1>${esc(l.tytul)}</h1>
     <div class="prose">${wstawZnaki(l.html)}</div>
-    <div class="row-btns">${d ? btn(`Sprawdź się: ${esc(d.nazwa)}`, `#/nauka/${d.id}`, 'btn-y') : btn('Spróbuj egzaminu', '#/egzamin', 'btn-y')}${nast ? btn(`Dalej: ${esc(nast.tytul)}`, `#/lekcje/${nast.id}`, 'btn-line-d') : ''}</div>
+    <div class="row-btns">${d ? btn(`Sprawdź się: ${esc(d.nazwa)}`, `#/nauka/${d.id}`, 'btn-y') : btn('Spróbuj egzaminu', '#/egzamin', 'btn-y')}${d && OFI().length ? btn('Pytania z wyjaśnieniami', `#/nauka/w-${d.id}`, 'btn-line-d') : ''}${nast ? btn(`Dalej: ${esc(nast.tytul)}`, `#/lekcje/${nast.id}`, 'btn-line-d') : ''}</div>
   </article></div>`;
 }
 
@@ -498,5 +511,6 @@ addEventListener('hashchange', trasa);
 (async () => {
   await wczytaj();
   await new Promise(r => { const s = document.createElement('script'); s.src = 'oficjalne/pytania.js'; s.onload = s.onerror = r; document.body.append(s); });
+  OFI().forEach(q => q.d = dzialOficjalny(q.q));
   trasa();
 })();

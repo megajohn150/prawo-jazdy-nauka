@@ -1,0 +1,43 @@
+'use strict';
+// Czysta logika bez DOM (sprawdzana w testy/test.sh): powtórki i działy bazy oficjalnej.
+
+// ---- powtórki ----
+// Wpis postępu: [dobre, złe, ostatnia dobra?, kiedy, dobre z rzędu]. Starsze wpisy nie mają piątego pola.
+const DOBA = 864e5;
+const ODSTEPY = [1, 3, 7, 21]; // dni do powtórki po 1, 2, 3 i 4+ dobrych z rzędu
+const zRzedu = s => s ? s[4] ?? (s[2] ? 1 : 0) : 0;
+const opanowane = s => zRzedu(s) >= 2;
+const doPoprawy = s => !!s && s[1] > 0 && !opanowane(s);
+function poOdpowiedzi(s = [0, 0, 0, 0], ok, teraz) {
+  return [s[0] + (ok ? 1 : 0), s[1] + (ok ? 0 : 1), ok ? 1 : 0, teraz, ok ? zRzedu(s) + 1 : 0];
+}
+// Mniejsza liczba = wcześniej w serii: błędne, potem zaległe powtórki, nowe, na końcu te, na które jeszcze czas.
+function kolejnosc(s, teraz) {
+  if (!s) return 2;
+  const n = zRzedu(s);
+  if (!n) return 0;
+  const termin = s[3] + ODSTEPY[Math.min(n, ODSTEPY.length) - 1] * DOBA;
+  // Ułamek porządkuje w obrębie grupy: bliższy (starszy) termin idzie pierwszy.
+  return (termin <= teraz ? 1 : 3) + Math.min(termin / 1e14, .99);
+}
+
+// ---- działy bazy oficjalnej ----
+// Baza ministerstwa nie ma działów, więc zgadujemy po treści. Wygrywa pierwsza pasująca reguła.
+const REGULY = [
+  ['pomoc', /wypadk[ua] |wypadkiem|uczestnicząc w wypadku|uczestnik(iem)? wypadku|poszkodowan|rann(y|ego|ych|ymi)\b|pierwsz(ej|ą) pomoc|resuscyt|oddech|krwot|krwaw|oparze|nieprzytomn|przytomno|złamani|apteczk|pogotowi|ofierze|opatrun/],
+  ['kierowca', /alkohol|nietrzeźw|po użyciu|narkot|amfetamin|środk\S+ (odurz|działając)|leku|leki\b|lekarz|prawo jazdy|prawa jazdy|punkt(y|ów) karn|dokument|dowód rejestr|ubezpiecz|badani\S+ (lekar|techniczn)|telefon|starost|zmęcz|senno|okres\S* próbn|mandat/],
+  ['technika', /hamulc|hamowani|opon|bieżnik|\babs\b|\besp\b|poślizg|silnik|akumulator|lampk\S+ kontroln|kontrolk|pas(y|ów|ami)? bezpieczeństwa|zagłówek|zagłówk|poduszk\S+ (powietrz|gazow)|fotel|ładunek|ładunk|przyczep|holowa|holując|lusterk|wycieracz|płyn|zużyci\S* paliwa|\basr\b|sprzęg|kierownic|ekonomiczn|ekojazd|\bbieg(u|i|ów)?\b|obowiązkowe wyposażenie|droga zatrzymania|przewo(zić|żenia|żąc)/],
+  ['postoj', /postój|postoju|zaparkow|parkowa|zatrzymać (się|pojazd) .*(minut|poboczu|chodniku|jezdni)|wysadzić pasażera/],
+  ['uczestnicy', /pieszy|pieszego|pieszym|pieszych|rower|hulajnog|tramwaj|pojazd\S* szynow|przejazd\S* (kolejow|tramwajow|dla rower)|przejazd z (zapor|półzapor)|pociąg|zapor|autobus|dzieci|urządzeni\S+ transportu|motorower|motocykl|zwierz/],
+  ['manewry', /wyprzedz|wyprzedza|omija|omin|wymij|zawróc|zawraca|cofa|zmienić (zajmowany )?pas|zmianę pasa|zmiany pasa|kierunkowskaz|włącza\S* się do ruchu|pas(a|em|ie|ów)? ruchu|(prawy|lewy) pas\b|pas na (prawy|lewy)|zmieniając pas/],
+  ['pierwszenstwo', /pierwszeństw|ustąpi|skrzyżowani|rondo|ruchu okrężnym|uprzywilejowan|sygnaliz(ator|acj)|sygnał\S* (świetln|czerwon|zielon|żółt)|za sygnalizator/],
+  ['manewry', /skręc|skręt|jechać (prosto|na wprost)/],
+  ['drogi', /autostrad|ekspresow|świat(eł|ła|ło)|mgł|mgle|deszcz|śnieg|śnież|oblodz|gołoled|warunk\S+ atmosferycz|przejrzystości|tunel|sygnał\S* dźwiękow|awari|trójkąt/],
+  ['predkosc', /prędkoś|km\/h|odstęp|droga hamowania/],
+  ['znaki', /\bznak|tabliczk|linia|linie|strzałk|sygnalizacj|policjant|ostrzegan|informowan|oznakowan|oznaczon|elementy odblaskowe|krawęd/],
+];
+function dzialOficjalny(tekst) {
+  const t = tekst.toLowerCase();
+  const r = REGULY.find(([, re]) => re.test(t));
+  return r ? r[0] : 'sytuacje';
+}
