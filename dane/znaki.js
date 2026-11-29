@@ -126,7 +126,7 @@ const ZNAKI_DEF = {
   'B-3': ['Zakaz wjazdu pojazdów silnikowych, z wyjątkiem motocykli jednośladowych', 'Samochodem nie wjedziesz; motocykl jednośladowy może.', 'B', IKONY.auto('#111')],
   'B-4': ['Zakaz wjazdu motocykli', 'Zakaz wjazdu motocykli.', 'B', IKONY.motocykl('#111')],
   'B-5': ['Zakaz wjazdu samochodów ciężarowych', 'Zakaz wjazdu samochodów ciężarowych (zwykle o masie powyżej 3,5 t, chyba że tabliczka mówi inaczej).', 'B', IKONY.ciezarowka('#111')],
-  'B-7': ['Zakaz wjazdu pojazdów silnikowych z przyczepą', 'Zakaz wjazdu pojazdu silnikowego ciągnącego przyczepę (poza przyczepą jednoosiową lekką).', 'B', IKONY.przyczepa('#111')],
+  'B-7': ['Zakaz wjazdu pojazdów silnikowych z przyczepą', 'Zakaz wjazdu pojazdu silnikowego ciągnącego przyczepę. Nie dotyczy przyczepy jednoosiowej ani naczepy.', 'B', IKONY.przyczepa('#111')],
   'B-9': ['Zakaz wjazdu rowerów', 'Zakaz wjazdu rowerów.', 'B', IKONY.rower('#111')],
   'B-16': ['Zakaz wjazdu pojazdów o wysokości większej niż…', 'Zakaz wjazdu pojazdów, których wysokość z ładunkiem przekracza liczbę na znaku.', 'B', tekst('3,5m', '#111', 30, 60) + grot(50, 16, 180, '#111', 12) + grot(50, 84, 0, '#111', 12)],
   'B-18': ['Zakaz wjazdu pojazdów o rzeczywistej masie całkowitej większej niż…', 'Zakaz wjazdu pojazdów cięższych (z ładunkiem i osobami) niż masa na znaku.', 'B', tekst('8t', '#111', 54, 68)],

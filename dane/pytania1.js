@@ -140,6 +140,7 @@ DZIALY.push({ id: 'predkosc', nazwa: 'Prędkość i odległości', emblemat: 'B-
   A(2, 'Na jakich drogach samochód osobowy może jechać 100 km/h?', ['na jednojezdniowej drodze ekspresowej i na drodze dwujezdniowej z co najmniej 2 pasami w każdą stronę (poza obszarem zabudowanym)', 'na każdej drodze poza obszarem zabudowanym', 'tylko na autostradzie'], 'Zwykła droga poza obszarem zabudowanym to 90 km/h.'),
   A(3, 'Prędkość dostosowujesz przede wszystkim do:', ['warunków na drodze, widoczności i swoich umiejętności', 'prędkości innych kierowców', 'tylko limitu ze znaku'], 'Limit to górna granica, nie zalecenie.'),
   A(1, 'Jadąc 72 km/h, w ciągu 1 sekundy pokonujesz około:', ['20 m', '7 m', '72 m'], '72 km/h ÷ 3,6 = 20 m/s.'),
+  T(2, 'Czy przekroczenie prędkości o więcej niż 50 km/h poza obszarem zabudowanym, na drodze jednojezdniowej dwukierunkowej, może skończyć się zatrzymaniem prawa jazdy na 3 miesiące?', true, 'Tak, od 3 marca 2026 r. zatrzymanie prawa jazdy za +50 km/h grozi także poza obszarem zabudowanym na drogach jednojezdniowych dwukierunkowych.'),
 ] });
 
 DZIALY.push({ id: 'manewry', nazwa: 'Wyprzedzanie i manewry', emblemat: 'B-25', opis: 'Wyprzedzanie, omijanie, zmiana pasa, korytarz życia, jazda na suwak, zawracanie i cofanie.', pyt: [

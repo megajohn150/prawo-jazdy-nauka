@@ -71,7 +71,7 @@ const LEKCJE = [
 <li>Droga hamowania rośnie z <b>kwadratem</b> prędkości: 2× szybciej ≈ 4× dłużej.</li>
 <li>W 1 sekundzie przejedziesz (km/h ÷ 3,6) metrów: przy 50 km/h ok. 14 m, przy 90 km/h 25 m.</li>
 <li>Autostrada i droga ekspresowa: odstęp w metrach ≥ połowa prędkości w km/h (100 km/h → 50 m).</li>
-<li>Więcej niż +50 km/h w obszarze zabudowanym: zatrzymanie prawa jazdy na 3 miesiące.</li></ul>` },
+<li>Więcej niż +50 km/h w obszarze zabudowanym, a od 3 marca 2026 także poza nim na drodze jednojezdniowej dwukierunkowej: zatrzymanie prawa jazdy na 3 miesiące.</li></ul>` },
 
 { id: 'manewry', tytul: 'Wyprzedzanie i manewry', html: `
 <h3>Gdzie nie wyprzedzasz</h3>
