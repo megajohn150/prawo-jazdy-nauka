@@ -1,0 +1,12 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      # JavaScriptCore ships with macOS; PHP comes from Homebrew on the runner image
+      - run: PHP=$(which php || (brew install php >/dev/null && which php)) ./testy/test.sh
