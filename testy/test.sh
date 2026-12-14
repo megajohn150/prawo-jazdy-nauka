@@ -30,3 +30,10 @@ $JSC dane/pytania1.js dane/pytania2.js js/logika.js testy/test_logiki.js || exit
 $JSC dane/znaki.js dane/sceny.js dane/pytania1.js dane/pytania2.js dane/lekcje.js -e 'checkSyntax("js/app.js")' && echo "js/app.js: składnia OK" || exit 1
 $PHP -l api.php >/dev/null && $PHP -l importuj.php >/dev/null && echo "PHP: składnia OK" || exit 1
 $PHP testy/test_importu.php | tail -1 || exit 1
+# router.php: fragmenty filmów (Range), bez których Safari ich nie odtwarza; serwer w osobnym folderze tymczasowym
+T=$(mktemp -d); mkdir -p "$T/oficjalne/media"; cp router.php "$T/"; printf 0123456789 > "$T/oficjalne/media/t.mp4"
+$PHP -S 127.0.0.1:8099 -t "$T" "$T/router.php" >/dev/null 2>&1 & S=$!; sleep 1
+r() { curl -s ${1:+-H "Range: $1"} -w ' %{http_code}' http://127.0.0.1:8099/oficjalne/media/t.mp4; }
+W="$(r bytes=2-4)|$(r bytes=-3)|$(r bytes=7-)|$(r bytes=20-)|$(r)"
+kill $S; wait $S 2>/dev/null; rm -rf "$T"
+[ "$W" = "234 206|789 206|789 206| 416|0123456789 200" ] && echo "Router (Range): OK" || { echo "BŁĄD router: $W"; exit 1; }

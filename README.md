@@ -74,7 +74,7 @@ Port 8005 nie koliduje z trenerem INF.03, który działa na porcie 8003.
 
 ### Na serwerze w sieci
 
-Żeby wchodzić z kilku urządzeń przez link, uruchom na serwerze `PJ_HOSTY=serwer.local:8005,192.168.1.20:8005 php -S 0.0.0.0:8005` i wpisz w `PJ_HOSTY` każdy adres, pod którym otwierasz stronę (z portem). Inne adresy dostają 403. Postęp zapisuje się wtedy na serwerze, wspólny dla wszystkich urządzeń.
+Żeby wchodzić z kilku urządzeń przez link, uruchom na serwerze `PJ_HOSTY=serwer.local:8005,192.168.1.20:8005 php -S 0.0.0.0:8005 router.php` i wpisz w `PJ_HOSTY` każdy adres, pod którym otwierasz stronę (z portem). Inne adresy dostają 403. Postęp zapisuje się wtedy na serwerze, wspólny dla wszystkich urządzeń.
 
 ## Prawdziwe pytania z WORD
 
@@ -119,6 +119,7 @@ Skrypt sprawdza:
 ```
 index.html                     strona (punkt wejścia)
 start.command                  uruchomienie serwera dwuklikiem
+router.php                     fragmenty filmów (Range) dla Safari; reszta jak w zwykłym php -S
 api.php                        zapis postępu do dane/postep.json
 css/styl.css                   wygląd
 js/app.js                      nauka, egzamin, lekcje, znaki, wyniki
