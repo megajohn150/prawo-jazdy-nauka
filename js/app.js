@@ -582,6 +582,8 @@ function oficjalne() {
 
 // ---- start aplikacji ----
 addEventListener('hashchange', trasa);
+// Powrót do karty: świeży postęp z serwera, żeby stara karta nie nadpisała tego, co zrobiłeś na innym urządzeniu.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wczytaj(); });
 (async () => {
   await wczytaj();
   await new Promise(r => { const s = document.createElement('script'); s.src = 'oficjalne/pytania.js'; s.onload = s.onerror = r; document.body.append(s); });

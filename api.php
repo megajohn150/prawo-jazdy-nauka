@@ -1,7 +1,9 @@
 <?php
 // Host chroni przed DNS rebinding, własny nagłówek przed zapisem z obcych stron.
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
-if (!in_array($_SERVER['HTTP_HOST'] ?? '', ['127.0.0.1:8005', 'localhost:8005'], true)
+// PJ_HOSTY: dodatkowe adresy po przecinku, gdy aplikacja działa na serwerze w sieci (np. serwer.local:8005).
+$hosty = array_merge(['127.0.0.1:8005', 'localhost:8005'], array_filter(explode(',', getenv('PJ_HOSTY') ?: '')));
+if (!in_array($_SERVER['HTTP_HOST'] ?? '', $hosty, true)
     || ($post && ($_SERVER['HTTP_X_PJ'] ?? '') !== '1')) { http_response_code(403); exit; }
 
 header('Content-Type: application/json; charset=utf-8');

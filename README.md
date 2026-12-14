@@ -72,6 +72,10 @@ Wystarczy PHP. Aplikacja używa PHP z XAMPP (`/Applications/XAMPP/xamppfiles/bin
 
 Port 8005 nie koliduje z trenerem INF.03, który działa na porcie 8003.
 
+### Na serwerze w sieci
+
+Żeby wchodzić z kilku urządzeń przez link, uruchom na serwerze `PJ_HOSTY=serwer.local:8005,192.168.1.20:8005 php -S 0.0.0.0:8005` i wpisz w `PJ_HOSTY` każdy adres, pod którym otwierasz stronę (z portem). Inne adresy dostają 403. Postęp zapisuje się wtedy na serwerze, wspólny dla wszystkich urządzeń.
+
 ## Prawdziwe pytania z WORD
 
 Ministerstwo Infrastruktury publikuje bazę pytań egzaminacyjnych na https://www.gov.pl/web/infrastruktura/prawo-jazdy: arkusz `.xlsx` oraz „Multimedia do pytań” w dwóch częściach (część 1 to ok. 9,5 GB). Repozytorium nie zawiera tej bazy, każdy pobiera ją u siebie. Wszystko robi jedno polecenie, uruchomione w folderze projektu:
@@ -143,7 +147,7 @@ Nowe pytania dopisuj **na końcu** listy działu. Identyfikator to numer na liś
 
 <img src="https://img.shields.io/badge/serwer-tylko_127.0.0.1-555555?style=flat-square" alt="Serwer tylko na 127.0.0.1">
 
-- Serwer słucha tylko na `127.0.0.1:8005` i sprawdza nagłówek `Host`.
+- Serwer słucha tylko na `127.0.0.1:8005` i sprawdza nagłówek `Host`. Na serwerze w sieci dozwolone adresy podajesz w `PJ_HOSTY`; wystawiaj go tylko w domowej sieci lub w VPN, nigdy publicznie.
 - Zapis postępu wymaga nagłówka `X-PJ`, którego obca strona w przeglądarce nie może wysłać.
 - `importuj.php` i `testy/test_importu.php` działają tylko z terminala; wywołane przez przeglądarkę zwracają 404.
 - Pliki z archiwum ministerstwa są zapisywane tylko pod samą nazwą, więc nic nie trafi poza folder `oficjalne/media`.
